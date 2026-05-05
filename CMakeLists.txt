@@ -12,7 +12,7 @@ endif()
 project ("RLE")
 
 # Add source to this project's executable.
-add_executable (RLE "src/main.cpp")
+add_executable (RLE "src/main.cpp" "src/rle.cpp" "headers/rle.h")
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET RLE PROPERTY CXX_STANDARD 20)
