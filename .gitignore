@@ -18,5 +18,6 @@ Makefile
 .idea/
 
 #Test data
+tests/test_files
 
 #черновики и вспомогательные файлы
