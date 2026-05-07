@@ -1,0 +1,81 @@
+PS D:\otus_algo\rle\out\build\x64-release> .\rle.exe
+RLE File Compressor/Decompressor
+Usage:
+  D:\otus_algo\rle\out\build\x64-release\RLE.exe -c <input> <output>        Compress using simple RLE
+  D:\otus_algo\rle\out\build\x64-release\RLE.exe -d <input> <output>        Decompress using simple RLE
+  D:\otus_algo\rle\out\build\x64-release\RLE.exe -C <input> <output>        Compress using improved RLE
+  D:\otus_algo\rle\out\build\x64-release\RLE.exe -D <input> <output>        Decompress using improved RLE
+  D:\otus_algo\rle\out\build\x64-release\RLE.exe -h                         Show this help
+
+Examples:
+  D:\otus_algo\rle\out\build\x64-release\RLE.exe -c file.txt file.rle
+  D:\otus_algo\rle\out\build\x64-release\RLE.exe -d file.rle file.txt
+  D:\otus_algo\rle\out\build\x64-release\RLE.exe -C photo.bmp photo.rle
+PS D:\otus_algo\rle\out\build\x64-release> .\rle.exe -c test_files\photo.jpg test_files\photo.rle
+Compressing (simple RLE)...
+Done! Output size: 442.07 KB (32 ms)
+PS D:\otus_algo\rle\out\build\x64-release> ls test_files
+
+
+    Каталог: D:\otus_algo\rle\out\build\x64-release\test_files
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        05.12.2025      0:13      165658140 archive.zip
+-a----        16.02.2018     22:56      264309828 audio.m4a
+-a----        06.05.2026     23:32        4868598 paint.bmp
+-a----        31.07.2016      0:11         227356 photo.jpg
+-a----        08.05.2026      0:07         452678 photo.rle
+-a----        06.05.2026     23:45          31000 text_patterns.txt
+
+
+PS D:\otus_algo\rle\out\build\x64-release> .\rle.exe -d test_files\photo.rle test_files\photo_restored.jpg
+Decompressing (simple RLE)...
+Done! Output size: 222.03 KB (35 ms)
+PS D:\otus_algo\rle\out\build\x64-release> .\rle.exe -C test_files\photo.jpg test_files\photo_improved.rle
+Compressing (improved RLE)...
+Compressing 227356 bytes...
+Done! Output size: 223.71 KB (6 ms)
+PS D:\otus_algo\rle\out\build\x64-release> ls test_files
+
+
+    Каталог: D:\otus_algo\rle\out\build\x64-release\test_files
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        05.12.2025      0:13      165658140 archive.zip
+-a----        16.02.2018     22:56      264309828 audio.m4a
+-a----        06.05.2026     23:32        4868598 paint.bmp
+-a----        31.07.2016      0:11         227356 photo.jpg
+-a----        08.05.2026      0:07         452678 photo.rle
+-a----        08.05.2026      0:08         229076 photo_improved.rle
+-a----        08.05.2026      0:07         227356 photo_restored.jpg
+-a----        06.05.2026     23:45          31000 text_patterns.txt
+
+
+PS D:\otus_algo\rle\out\build\x64-release> .\rle.exe -D test_files\photo_improved.rle test_files\photo_improved_restored.jpg
+Decompressing (improved RLE)...
+Decompressing 229076 bytes...
+Done! Output size: 222.03 KB (11 ms)
+PS D:\otus_algo\rle\out\build\x64-release> ls test_files
+
+
+    Каталог: D:\otus_algo\rle\out\build\x64-release\test_files
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        05.12.2025      0:13      165658140 archive.zip
+-a----        16.02.2018     22:56      264309828 audio.m4a
+-a----        06.05.2026     23:32        4868598 paint.bmp
+-a----        31.07.2016      0:11         227356 photo.jpg
+-a----        08.05.2026      0:07         452678 photo.rle
+-a----        08.05.2026      0:08         229076 photo_improved.rle
+-a----        08.05.2026      0:10         227356 photo_improved_restored.jpg
+-a----        08.05.2026      0:07         227356 photo_restored.jpg
+-a----        06.05.2026     23:45          31000 text_patterns.txt
+
+
+PS D:\otus_algo\rle\out\build\x64-release>

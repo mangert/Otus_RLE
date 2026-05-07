@@ -174,10 +174,10 @@ void run_file_tests() {
         {"test_files/text_patterns.txt", "Text file with patterns"},
         {"test_files/random.bin", "Random binary data"},
         {"test_files/long_repeats.bin", "Long repeating sequences"},
-        {"D:/Otus_Algo/RLE/tests/test_files/photo.jpg", "JPEG photo (if exists)"},     
-        {"D:/Otus_Algo/RLE/tests/test_files/audio.m4a", "M4A audio (if exists)" },
-        {"D:/Otus_Algo/RLE/tests/test_files/paint.bmp", "BMP picture (if exists)"},
-        {"D:/Otus_Algo/RLE/tests/test_files/archive.zip", "ZIP archive (if exists)"}
+        {"test_files/photo.jpg", "JPEG photo (if exists)"},     
+        {"test_files/audio.m4a", "M4A audio (if exists)" },
+        {"test_files/paint.bmp", "BMP picture (if exists)"},
+        {"test_files/archive.zip", "ZIP archive (if exists)"}
     };
 
     for (const auto& [path, name] : test_files) {

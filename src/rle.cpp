@@ -23,6 +23,7 @@ namespace rle {
     }
     //------------------- сжатие / распаковка массивов -------------//
 
+    //простой RLE - сжатие
     std::vector<byte> compress(const std::vector<byte>& input) {
         std::vector<byte> output;
         if (input.empty()) return output;
@@ -45,6 +46,7 @@ namespace rle {
         return output;
     }
 
+    //простой RLE - распаковка
     std::vector<byte> decompress(const std::vector<byte>& input) {
         std::vector<byte> output;
 
@@ -57,6 +59,7 @@ namespace rle {
         return output;
     }
 
+    //улучшенный RLE - сжатие
     std::vector<byte> compress_improved(const std::vector<byte>& input) {
         std::vector<byte> output;
         if (input.empty()) return output;
@@ -118,6 +121,7 @@ namespace rle {
         return output;
     }
 
+    //улучшенный RLE - распаковка
     std::vector<byte> decompress_improved(const std::vector<byte>& input) {
         std::vector<byte> output;
         size_t i = 0;
@@ -153,6 +157,7 @@ namespace rle {
 
     //------------------- сжатие / распаковка файлов -------------//
 
+    //простой RLE - сжатие
     bool compress_file(const std::string& input_path,
         const std::string& output_path,
         size_t buffer_size) {
@@ -164,28 +169,28 @@ namespace rle {
             return false;
         }
 
-        struct State {
+        struct State { //служебная структура для текущего статуса чтения данных
             byte current_byte = 0;
             byte current_count = 0;
         } state;
 
-        std::vector<byte> buffer(buffer_size);
+        std::vector<byte> buffer(buffer_size); //буфер для чтения данных
 
         while (input) {
-            input.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+            input.read(reinterpret_cast<char*>(buffer.data()), buffer.size()); //считываем кусок
             size_t bytes_read = input.gcount();
 
-            for (size_t i = 0; i < bytes_read; ++i) {
+            for (size_t i = 0; i < bytes_read; ++i) { //а теперь считаем символы
                 byte b = buffer[i];
 
-                if (state.current_count == 0) {
+                if (state.current_count == 0) { //если статус был пустой, инициализируем его считанным символом
                     state.current_byte = b;
                     state.current_count = 1;
                 }
-                else if (b == state.current_byte && state.current_count < MAX_RUN_LENGTH) {
-                    ++state.current_count;
-                }
-                else {
+                else if (b == state.current_byte && state.current_count < MAX_RUN_LENGTH) { //проверяем символ и run
+                    ++state.current_count; //и увеличиваем счетчик
+                } 
+                else { //или записываем предыдущий статус и инициализируем статус заново
                     write_pair(output, state.current_byte, state.current_count);
                     state.current_byte = b;
                     state.current_count = 1;
@@ -193,13 +198,14 @@ namespace rle {
             }
         }
 
-        if (state.current_count > 0) {
+        if (state.current_count > 0) { //если в статусе что-то осталось, то записываем его
             write_pair(output, state.current_byte, state.current_count);
         }
 
         return true;
     }
-
+    
+    //простой RLE - распаковка
     bool decompress_file(const std::string& input_path,
         const std::string& output_path) {
         std::ifstream input(input_path, std::ios::binary);
@@ -210,7 +216,7 @@ namespace rle {
             return false;
         }
 
-        while (input) {
+        while (input) { //считываем весь файл "парами" 
             char byte_ch, count_ch;
             input.get(byte_ch);
             if (!input) break;
@@ -224,7 +230,7 @@ namespace rle {
             byte b = static_cast<byte>(byte_ch);
             byte count = static_cast<byte>(count_ch);
 
-            for (byte i = 0; i < count; ++i) {
+            for (byte i = 0; i < count; ++i) { //и записываем символ в новый файл
                 output.put(static_cast<char>(b));
             }
         }
@@ -232,6 +238,7 @@ namespace rle {
         return true;
     }
 
+    //улучшенный RLE - сжатие
     bool compress_file_improved(const std::string& input_path,
         const std::string& output_path) {
         // Открываем входной файл в бинарном режиме
@@ -273,6 +280,7 @@ namespace rle {
         return true;
     }
 
+    //улучшенный RLE - распаковка
     bool decompress_file_improved(const std::string& input_path,
         const std::string& output_path) {
         // Открываем сжатый файл
