@@ -1,4 +1,4 @@
-#pragma once
+п»ї#pragma once
 #include <vector>
 #include <cstdint>
 #include <string>
@@ -7,40 +7,40 @@ namespace rle {
 
     using byte = uint8_t;
 
-    // ===== Обычный RLE (массивы) =====
+    // ===== РћР±С‹С‡РЅС‹Р№ RLE (РјР°СЃСЃРёРІС‹) =====
 
-    /** Сжатие массива: [байт][длина]..., длина <= 255 */
+    /** РЎР¶Р°С‚РёРµ РјР°СЃСЃРёРІР°: [Р±Р°Р№С‚][РґР»РёРЅР°]..., РґР»РёРЅР° <= 255 */
     std::vector<byte> compress(const std::vector<byte>& input);
 
-    /** Распаковка массива */
+    /** Р Р°СЃРїР°РєРѕРІРєР° РјР°СЃСЃРёРІР° */
     std::vector<byte> decompress(const std::vector<byte>& input);
 
-    // ===== Улучшенный RLE (массивы) =====
+    // ===== РЈР»СѓС‡С€РµРЅРЅС‹Р№ RLE (РјР°СЃСЃРёРІС‹) =====
 
-    /** Сжатие: [+длина][байт] или [-длина][байт1][байт2]..., |длина| <= 127 */
+    /** РЎР¶Р°С‚РёРµ: [+РґР»РёРЅР°][Р±Р°Р№С‚] РёР»Рё [-РґР»РёРЅР°][Р±Р°Р№С‚1][Р±Р°Р№С‚2]..., |РґР»РёРЅР°| <= 127 */
     std::vector<byte> compress_improved(const std::vector<byte>& input);
 
-    /** Распаковка улучшенного RLE */
+    /** Р Р°СЃРїР°РєРѕРІРєР° СѓР»СѓС‡С€РµРЅРЅРѕРіРѕ RLE */
     std::vector<byte> decompress_improved(const std::vector<byte>& input);
 
-    // ===== Файлы (обычный RLE) =====
+    // ===== Р¤Р°Р№Р»С‹ (РѕР±С‹С‡РЅС‹Р№ RLE) =====
 
-    /** Потоковое сжатие файла, размер буфера настраивается */
+    /** РџРѕС‚РѕРєРѕРІРѕРµ СЃР¶Р°С‚РёРµ С„Р°Р№Р»Р°, СЂР°Р·РјРµСЂ Р±СѓС„РµСЂР° РЅР°СЃС‚СЂР°РёРІР°РµС‚СЃСЏ */
     bool compress_file(const std::string& input_path,
         const std::string& output_path,
         size_t buffer_size = 65536);
 
-    /** Потоковая распаковка файла */
+    /** РџРѕС‚РѕРєРѕРІР°СЏ СЂР°СЃРїР°РєРѕРІРєР° С„Р°Р№Р»Р° */
     bool decompress_file(const std::string& input_path,
         const std::string& output_path);
 
-    // ===== Файлы (улучшенный RLE) =====
+    // ===== Р¤Р°Р№Р»С‹ (СѓР»СѓС‡С€РµРЅРЅС‹Р№ RLE) =====
 
-    /** Сжатие файла улучшенным RLE (вся операция в памяти) */
+    /** РЎР¶Р°С‚РёРµ С„Р°Р№Р»Р° СѓР»СѓС‡С€РµРЅРЅС‹Рј RLE (РІСЃСЏ РѕРїРµСЂР°С†РёСЏ РІ РїР°РјСЏС‚Рё) */
     bool compress_file_improved(const std::string& input_path,
         const std::string& output_path);
 
-    /** Распаковка файла улучшенным RLE (вся операция в памяти) */
+    /** Р Р°СЃРїР°РєРѕРІРєР° С„Р°Р№Р»Р° СѓР»СѓС‡С€РµРЅРЅС‹Рј RLE (РІСЃСЏ РѕРїРµСЂР°С†РёСЏ РІ РїР°РјСЏС‚Рё) */
     bool decompress_file_improved(const std::string& input_path,
         const std::string& output_path);
 

@@ -1,29 +1,29 @@
-#include <vector>
+п»ї#include <vector>
 #include <iostream>
 #include <fstream>
 #include "rle.h"
 
 namespace rle {
 
-    namespace { //внутренние служебные функции и константы
+    namespace { //РІРЅСѓС‚СЂРµРЅРЅРёРµ СЃР»СѓР¶РµР±РЅС‹Рµ С„СѓРЅРєС†РёРё Рё РєРѕРЅСЃС‚Р°РЅС‚С‹
         
-        constexpr byte MAX_RUN_LENGTH = 255; // Для повторяющихся серий
-        constexpr int8_t MAX_LITERAL = 127;// Для одиночных серий (по модулю)
+        constexpr byte MAX_RUN_LENGTH = 255; // Р”Р»СЏ РїРѕРІС‚РѕСЂСЏСЋС‰РёС…СЃСЏ СЃРµСЂРёР№
+        constexpr int8_t MAX_LITERAL = 127;// Р”Р»СЏ РѕРґРёРЅРѕС‡РЅС‹С… СЃРµСЂРёР№ (РїРѕ РјРѕРґСѓР»СЋ)
 
-        //запись в файл для обычного RLE (символ, число повторов)
+        //Р·Р°РїРёСЃСЊ РІ С„Р°Р№Р» РґР»СЏ РѕР±С‹С‡РЅРѕРіРѕ RLE (СЃРёРјРІРѕР», С‡РёСЃР»Рѕ РїРѕРІС‚РѕСЂРѕРІ)
         void write_pair(std::ofstream& out, byte b, byte len) {
             out.write(reinterpret_cast<const char*>(&b), 1);
             out.write(reinterpret_cast<const char*>(&len), 1);
         }        
 
-        // проверка длинны серии для улучшенного RLE
+        // РїСЂРѕРІРµСЂРєР° РґР»РёРЅРЅС‹ СЃРµСЂРёРё РґР»СЏ СѓР»СѓС‡С€РµРЅРЅРѕРіРѕ RLE
         constexpr bool should_use_run(size_t run_len) noexcept {
-            return run_len >= 3;  // 1 или 2 повтора невыгодно
+            return run_len >= 3;  // 1 РёР»Рё 2 РїРѕРІС‚РѕСЂР° РЅРµРІС‹РіРѕРґРЅРѕ
         }
     }
-    //------------------- сжатие / распаковка массивов -------------//
+    //------------------- СЃР¶Р°С‚РёРµ / СЂР°СЃРїР°РєРѕРІРєР° РјР°СЃСЃРёРІРѕРІ -------------//
 
-    //простой RLE - сжатие
+    //РїСЂРѕСЃС‚РѕР№ RLE - СЃР¶Р°С‚РёРµ
     std::vector<byte> compress(const std::vector<byte>& input) {
         std::vector<byte> output;
         if (input.empty()) return output;
@@ -46,7 +46,7 @@ namespace rle {
         return output;
     }
 
-    //простой RLE - распаковка
+    //РїСЂРѕСЃС‚РѕР№ RLE - СЂР°СЃРїР°РєРѕРІРєР°
     std::vector<byte> decompress(const std::vector<byte>& input) {
         std::vector<byte> output;
 
@@ -59,7 +59,7 @@ namespace rle {
         return output;
     }
 
-    //улучшенный RLE - сжатие
+    //СѓР»СѓС‡С€РµРЅРЅС‹Р№ RLE - СЃР¶Р°С‚РёРµ
     std::vector<byte> compress_improved(const std::vector<byte>& input) {
         std::vector<byte> output;
         if (input.empty()) return output;
@@ -68,7 +68,7 @@ namespace rle {
         const size_t n = input.size();
 
         while (i < n) {
-            // 1. Пытаемся найти серию повторов
+            // 1. РџС‹С‚Р°РµРјСЃСЏ РЅР°Р№С‚Рё СЃРµСЂРёСЋ РїРѕРІС‚РѕСЂРѕРІ
             size_t run_start = i;
             while (i + 1 < n &&
                 input[i] == input[i + 1] &&
@@ -78,20 +78,20 @@ namespace rle {
             size_t run_len = i - run_start + 1;
 
             if (should_use_run(run_len)) {
-                // Кодируем как RUN: [+длина, байт]
-                output.push_back(static_cast<byte>(run_len));  // положительный маркер
+                // РљРѕРґРёСЂСѓРµРј РєР°Рє RUN: [+РґР»РёРЅР°, Р±Р°Р№С‚]
+                output.push_back(static_cast<byte>(run_len));  // РїРѕР»РѕР¶РёС‚РµР»СЊРЅС‹Р№ РјР°СЂРєРµСЂ
                 output.push_back(input[run_start]);
-                ++i;  // переходим дальше
+                ++i;  // РїРµСЂРµС…РѕРґРёРј РґР°Р»СЊС€Рµ
                 continue;
             }
 
-            // 2. Иначе кодируем как LITERAL (блок одиночных символов)
-            i = run_start;  // откатываем
+            // 2. РРЅР°С‡Рµ РєРѕРґРёСЂСѓРµРј РєР°Рє LITERAL (Р±Р»РѕРє РѕРґРёРЅРѕС‡РЅС‹С… СЃРёРјРІРѕР»РѕРІ)
+            i = run_start;  // РѕС‚РєР°С‚С‹РІР°РµРј
             size_t lit_start = i;
 
-            // Собираем literal, пока выгодно
+            // РЎРѕР±РёСЂР°РµРј literal, РїРѕРєР° РІС‹РіРѕРґРЅРѕ
             while (i < n) {
-                // Смотрим, не начинается ли здесь длинная серия повторов
+                // РЎРјРѕС‚СЂРёРј, РЅРµ РЅР°С‡РёРЅР°РµС‚СЃСЏ Р»Рё Р·РґРµСЃСЊ РґР»РёРЅРЅР°СЏ СЃРµСЂРёСЏ РїРѕРІС‚РѕСЂРѕРІ
                 size_t next_run_start = i;
                 while (next_run_start + 1 < n &&
                     input[next_run_start] == input[next_run_start + 1] &&
@@ -100,18 +100,18 @@ namespace rle {
                 }
                 size_t run_len_here = next_run_start - i + 1;
 
-                // Если нашли хорошую серию (>=3) и она не в самом начале literal
+                // Р•СЃР»Рё РЅР°С€Р»Рё С…РѕСЂРѕС€СѓСЋ СЃРµСЂРёСЋ (>=3) Рё РѕРЅР° РЅРµ РІ СЃР°РјРѕРј РЅР°С‡Р°Р»Рµ literal
                 if (should_use_run(run_len_here) && lit_start != i) {
-                    break;  // заканчиваем literal
+                    break;  // Р·Р°РєР°РЅС‡РёРІР°РµРј literal
                 }
 
-                // Добавляем текущий символ в literal
+                // Р”РѕР±Р°РІР»СЏРµРј С‚РµРєСѓС‰РёР№ СЃРёРјРІРѕР» РІ literal
                 ++i;
                 if (i - lit_start >= MAX_LITERAL) break;
             }
 
             size_t lit_len = i - lit_start;
-            // Кодируем как LITERAL: [-длина, байт1, байт2, ...]
+            // РљРѕРґРёСЂСѓРµРј РєР°Рє LITERAL: [-РґР»РёРЅР°, Р±Р°Р№С‚1, Р±Р°Р№С‚2, ...]
             output.push_back(static_cast<byte>(-static_cast<int8_t>(lit_len)));
             for (size_t j = lit_start; j < i; ++j) {
                 output.push_back(input[j]);
@@ -121,7 +121,7 @@ namespace rle {
         return output;
     }
 
-    //улучшенный RLE - распаковка
+    //СѓР»СѓС‡С€РµРЅРЅС‹Р№ RLE - СЂР°СЃРїР°РєРѕРІРєР°
     std::vector<byte> decompress_improved(const std::vector<byte>& input) {
         std::vector<byte> output;
         size_t i = 0;
@@ -132,8 +132,8 @@ namespace rle {
             ++i;
 
             if (marker > 0) {
-                // RUN: marker = длина повтора
-                if (i >= n) break;  // защита от повреждённых данных
+                // RUN: marker = РґР»РёРЅР° РїРѕРІС‚РѕСЂР°
+                if (i >= n) break;  // Р·Р°С‰РёС‚Р° РѕС‚ РїРѕРІСЂРµР¶РґС‘РЅРЅС‹С… РґР°РЅРЅС‹С…
                 byte value = input[i];
                 ++i;
 
@@ -142,10 +142,10 @@ namespace rle {
                 }
             }
             else {
-                // LITERAL: |marker| = количество байт
-                int8_t count = -marker;  // превращаем -3 в 3
+                // LITERAL: |marker| = РєРѕР»РёС‡РµСЃС‚РІРѕ Р±Р°Р№С‚
+                int8_t count = -marker;  // РїСЂРµРІСЂР°С‰Р°РµРј -3 РІ 3
                 for (int8_t j = 0; j < count; ++j) {
-                    if (i >= n) break;  // защита от повреждённых данных
+                    if (i >= n) break;  // Р·Р°С‰РёС‚Р° РѕС‚ РїРѕРІСЂРµР¶РґС‘РЅРЅС‹С… РґР°РЅРЅС‹С…
                     output.push_back(input[i]);
                     ++i;
                 }
@@ -155,9 +155,9 @@ namespace rle {
         return output;
     }
 
-    //------------------- сжатие / распаковка файлов -------------//
+    //------------------- СЃР¶Р°С‚РёРµ / СЂР°СЃРїР°РєРѕРІРєР° С„Р°Р№Р»РѕРІ -------------//
 
-    //простой RLE - сжатие
+    //РїСЂРѕСЃС‚РѕР№ RLE - СЃР¶Р°С‚РёРµ
     bool compress_file(const std::string& input_path,
         const std::string& output_path,
         size_t buffer_size) {
@@ -169,28 +169,28 @@ namespace rle {
             return false;
         }
 
-        struct State { //служебная структура для текущего статуса чтения данных
+        struct State { //СЃР»СѓР¶РµР±РЅР°СЏ СЃС‚СЂСѓРєС‚СѓСЂР° РґР»СЏ С‚РµРєСѓС‰РµРіРѕ СЃС‚Р°С‚СѓСЃР° С‡С‚РµРЅРёСЏ РґР°РЅРЅС‹С…
             byte current_byte = 0;
             byte current_count = 0;
         } state;
 
-        std::vector<byte> buffer(buffer_size); //буфер для чтения данных
+        std::vector<byte> buffer(buffer_size); //Р±СѓС„РµСЂ РґР»СЏ С‡С‚РµРЅРёСЏ РґР°РЅРЅС‹С…
 
         while (input) {
-            input.read(reinterpret_cast<char*>(buffer.data()), buffer.size()); //считываем кусок
+            input.read(reinterpret_cast<char*>(buffer.data()), buffer.size()); //СЃС‡РёС‚С‹РІР°РµРј РєСѓСЃРѕРє
             size_t bytes_read = input.gcount();
 
-            for (size_t i = 0; i < bytes_read; ++i) { //а теперь считаем символы
+            for (size_t i = 0; i < bytes_read; ++i) { //Р° С‚РµРїРµСЂСЊ СЃС‡РёС‚Р°РµРј СЃРёРјРІРѕР»С‹
                 byte b = buffer[i];
 
-                if (state.current_count == 0) { //если статус был пустой, инициализируем его считанным символом
+                if (state.current_count == 0) { //РµСЃР»Рё СЃС‚Р°С‚СѓСЃ Р±С‹Р» РїСѓСЃС‚РѕР№, РёРЅРёС†РёР°Р»РёР·РёСЂСѓРµРј РµРіРѕ СЃС‡РёС‚Р°РЅРЅС‹Рј СЃРёРјРІРѕР»РѕРј
                     state.current_byte = b;
                     state.current_count = 1;
                 }
-                else if (b == state.current_byte && state.current_count < MAX_RUN_LENGTH) { //проверяем символ и run
-                    ++state.current_count; //и увеличиваем счетчик
+                else if (b == state.current_byte && state.current_count < MAX_RUN_LENGTH) { //РїСЂРѕРІРµСЂСЏРµРј СЃРёРјРІРѕР» Рё run
+                    ++state.current_count; //Рё СѓРІРµР»РёС‡РёРІР°РµРј СЃС‡РµС‚С‡РёРє
                 } 
-                else { //или записываем предыдущий статус и инициализируем статус заново
+                else { //РёР»Рё Р·Р°РїРёСЃС‹РІР°РµРј РїСЂРµРґС‹РґСѓС‰РёР№ СЃС‚Р°С‚СѓСЃ Рё РёРЅРёС†РёР°Р»РёР·РёСЂСѓРµРј СЃС‚Р°С‚СѓСЃ Р·Р°РЅРѕРІРѕ
                     write_pair(output, state.current_byte, state.current_count);
                     state.current_byte = b;
                     state.current_count = 1;
@@ -198,14 +198,14 @@ namespace rle {
             }
         }
 
-        if (state.current_count > 0) { //если в статусе что-то осталось, то записываем его
+        if (state.current_count > 0) { //РµСЃР»Рё РІ СЃС‚Р°С‚СѓСЃРµ С‡С‚Рѕ-С‚Рѕ РѕСЃС‚Р°Р»РѕСЃСЊ, С‚Рѕ Р·Р°РїРёСЃС‹РІР°РµРј РµРіРѕ
             write_pair(output, state.current_byte, state.current_count);
         }
 
         return true;
     }
     
-    //простой RLE - распаковка
+    //РїСЂРѕСЃС‚РѕР№ RLE - СЂР°СЃРїР°РєРѕРІРєР°
     bool decompress_file(const std::string& input_path,
         const std::string& output_path) {
         std::ifstream input(input_path, std::ios::binary);
@@ -216,7 +216,7 @@ namespace rle {
             return false;
         }
 
-        while (input) { //считываем весь файл "парами" 
+        while (input) { //СЃС‡РёС‚С‹РІР°РµРј РІРµСЃСЊ С„Р°Р№Р» "РїР°СЂР°РјРё" 
             char byte_ch, count_ch;
             input.get(byte_ch);
             if (!input) break;
@@ -230,7 +230,7 @@ namespace rle {
             byte b = static_cast<byte>(byte_ch);
             byte count = static_cast<byte>(count_ch);
 
-            for (byte i = 0; i < count; ++i) { //и записываем символ в новый файл
+            for (byte i = 0; i < count; ++i) { //Рё Р·Р°РїРёСЃС‹РІР°РµРј СЃРёРјРІРѕР» РІ РЅРѕРІС‹Р№ С„Р°Р№Р»
                 output.put(static_cast<char>(b));
             }
         }
@@ -238,22 +238,22 @@ namespace rle {
         return true;
     }
 
-    //улучшенный RLE - сжатие
+    //СѓР»СѓС‡С€РµРЅРЅС‹Р№ RLE - СЃР¶Р°С‚РёРµ
     bool compress_file_improved(const std::string& input_path,
         const std::string& output_path) {
-        // Открываем входной файл в бинарном режиме
+        // РћС‚РєСЂС‹РІР°РµРј РІС…РѕРґРЅРѕР№ С„Р°Р№Р» РІ Р±РёРЅР°СЂРЅРѕРј СЂРµР¶РёРјРµ
         std::ifstream input(input_path, std::ios::binary);
         if (!input) {
             std::cerr << "Error: Cannot open input file: " << input_path << std::endl;
             return false;
         }
 
-        // Определяем размер файла
+        // РћРїСЂРµРґРµР»СЏРµРј СЂР°Р·РјРµСЂ С„Р°Р№Р»Р°
         input.seekg(0, std::ios::end);
         size_t file_size = input.tellg();
         input.seekg(0, std::ios::beg);
 
-        // Читаем весь файл в память
+        // Р§РёС‚Р°РµРј РІРµСЃСЊ С„Р°Р№Р» РІ РїР°РјСЏС‚СЊ
         std::vector<byte> data(file_size);
         input.read(reinterpret_cast<char*>(data.data()), file_size);
 
@@ -263,11 +263,11 @@ namespace rle {
         }
         input.close();
 
-        // Сжимаем улучшенным алгоритмом
+        // РЎР¶РёРјР°РµРј СѓР»СѓС‡С€РµРЅРЅС‹Рј Р°Р»РіРѕСЂРёС‚РјРѕРј
         std::cout << "Compressing " << file_size << " bytes..." << std::endl;
         std::vector<byte> compressed = compress_improved(data);
 
-        // Записываем сжатые данные
+        // Р—Р°РїРёСЃС‹РІР°РµРј СЃР¶Р°С‚С‹Рµ РґР°РЅРЅС‹Рµ
         std::ofstream output(output_path, std::ios::binary);
         if (!output) {
             std::cerr << "Error: Cannot create output file: " << output_path << std::endl;
@@ -280,22 +280,22 @@ namespace rle {
         return true;
     }
 
-    //улучшенный RLE - распаковка
+    //СѓР»СѓС‡С€РµРЅРЅС‹Р№ RLE - СЂР°СЃРїР°РєРѕРІРєР°
     bool decompress_file_improved(const std::string& input_path,
         const std::string& output_path) {
-        // Открываем сжатый файл
+        // РћС‚РєСЂС‹РІР°РµРј СЃР¶Р°С‚С‹Р№ С„Р°Р№Р»
         std::ifstream input(input_path, std::ios::binary);
         if (!input) {
             std::cerr << "Error: Cannot open input file: " << input_path << std::endl;
             return false;
         }
 
-        // Определяем размер
+        // РћРїСЂРµРґРµР»СЏРµРј СЂР°Р·РјРµСЂ
         input.seekg(0, std::ios::end);
         size_t compressed_size = input.tellg();
         input.seekg(0, std::ios::beg);
 
-        // Читаем сжатые данные
+        // Р§РёС‚Р°РµРј СЃР¶Р°С‚С‹Рµ РґР°РЅРЅС‹Рµ
         std::vector<byte> compressed(compressed_size);
         input.read(reinterpret_cast<char*>(compressed.data()), compressed_size);
 
@@ -305,11 +305,11 @@ namespace rle {
         }
         input.close();
 
-        // Распаковываем
+        // Р Р°СЃРїР°РєРѕРІС‹РІР°РµРј
         std::cout << "Decompressing " << compressed_size << " bytes..." << std::endl;
         std::vector<byte> decompressed = decompress_improved(compressed);
 
-        // Записываем результат
+        // Р—Р°РїРёСЃС‹РІР°РµРј СЂРµР·СѓР»СЊС‚Р°С‚
         std::ofstream output(output_path, std::ios::binary);
         if (!output) {
             std::cerr << "Error: Cannot create output file: " << output_path << std::endl;
